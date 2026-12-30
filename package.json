@@ -5,6 +5,14 @@
   "description": "Finance Agent: open-source DSH bundle for finance data and analysis.",
   "license": "MIT",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CrOwNooo/finance-agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CrOwNooo/finance-agent/issues"
+  },
+  "homepage": "https://github.com/CrOwNooo/finance-agent#readme",
   "workspaces": [
     "packages/*"
   ],

@@ -32,6 +32,8 @@ jobs:
         run: node tests/connectors.mjs
       - name: Core plugin smoke
         run: node tests/plugin-smoke.mjs
+      - name: Instance tests (modules, scheduler, console API, themes, RSI)
+        run: node tests/instance.mjs
       - name: End-to-end mock run (golden output)
         run: node tests/e2e.mjs
       - name: Performance smoke

@@ -14,6 +14,8 @@
 
 ## 2. 安装 bundle
 
+> 仓库目前尚未把各包发布到 npm；从 GitHub 源码使用时，请按本节末尾的本地目录方式把 `packages/bundle` 链接进 profile（`dsh.profile.bundles` 仍需包含 `@finance-agent/bundle`）。发布到 npm 后可直接用下面的 Web UI / CLI 安装。
+
 **Web UI（推荐）**：Plugins → Add plugin → 输入 `@finance-agent/bundle` → 确认安装。
 DSH 会安装依赖并把 bundle 加入当前 profile 的 `dsh.profile.bundles`。
 

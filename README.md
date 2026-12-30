@@ -1,12 +1,17 @@
 # Finance Agent · 财务数据与分析 Agent 平台
 
+[![CI](https://github.com/CrOwNooo/finance-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/CrOwNooo/finance-agent/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > Open-source DSH bundle for finance data and analysis: turn messy external data into a trusted Golden Truth and metric tables, maintained by a deterministic data lane and queried by an analysis agent sharing one business knowledge plane.
 
 ## Quickstart
 
 ```sh
-# 1. 安装 bundle（DSH Web UI：Plugins → Add plugin → @finance-agent/bundle）
-dsh plugin --profile finance add @finance-agent/bundle
+# 0. 获取源码
+git clone https://github.com/CrOwNooo/finance-agent.git && cd finance-agent
+# 1. 安装 bundle：包尚未发布到 npm，按 docs/10 §2 把 packages/bundle 链接进 DSH profile
+#    （发布后可用：dsh plugin --profile finance add @finance-agent/bundle）
 # 2. 初始化合成租户
 node packages/core/tools/init-tenant.mjs --tenant acme
 # 3. 导入 mock-data（虚构字段与分类，见 mock-data/README.md）
@@ -21,7 +26,7 @@ node packages/core/tools/run-movement.mjs --tenant acme
 npm run verify
 ```
 
-完整步骤、CLI 等价路径与排错见 [docs/10-getting-started.md](docs/10-getting-started.md)。
+完整步骤、CLI 等价路径与排错见 [docs/10-getting-started.md](docs/10-getting-started.md)。仓库地址：[github.com/CrOwNooo/finance-agent](https://github.com/CrOwNooo/finance-agent)；问题与建议走 [Issues](https://github.com/CrOwNooo/finance-agent/issues)。
 
 ## 它做什么
 
