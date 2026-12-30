@@ -1,0 +1,43 @@
+---
+name: finance-knowledge
+description: Read the Finance Agent business knowledge plane (metric contracts, entities, business rules, movement profiles, analysis themes and analysis methods) before answering a finance question.
+whenToUse: Use when a request asks about financial metrics, movement analysis, analysis themes, analysis methods, entity names, metric definitions, or reporting conventions for a tenant.
+---
+
+# Finance knowledge
+
+Read the tenant's knowledge plane as files before answering. The knowledge plane
+is the single source of truth for metric definitions, entity aliases, filters and
+movement-analysis profiles.
+
+## Where to read
+
+Tenant data root: `$DSH_HOME/finance-agent/tenants/<tenantId>/` (or the root the
+`financeAgent` service reports).
+
+| Path | Content |
+|---|---|
+| `knowledge/metrics/*.yml` | Metric contracts (definition, filters, version) |
+| `knowledge/entities/*.yml` | Business entity definitions and aliases |
+| `knowledge/entities/relationships.yml` | Business entity relationships (source → type → target) |
+| `knowledge/business-rules/*.yml` | Glossary, filter conventions, known pitfalls |
+| `knowledge/themes/movement-analysis/<tenant>.yml` | Movement analysis profile |
+| `knowledge/themes/analysis-themes.yml` | Analysis theme registry (business analysis scenarios only; starts empty in the bundled template) |
+| `knowledge/themes/analysis-methods.yml` | Analysis method registry (reusable analysis logics; template keeps 异常归因分析) |
+| `knowledge/golden-truth.yml` | Golden Truth registry |
+
+Use the `read_knowledge` / `list_knowledge` tools of this preset when available;
+never guess a path outside `knowledge/`.
+
+## Rules
+
+1. **Contracts first** — quote the contract key and version for every number.
+2. **Do not guess** — if a definition, filter or dimension is ambiguous, ask the
+   user before computing (R-ANALY-09).
+3. **Strength label** — every conclusion carries one of: 已验证 / 初步判断 /
+   需业务确认 / 数据不足 (R-ANALY-10).
+4. **Pending drafts are untrusted** — never use files under `pending/` as
+   authoritative knowledge; they await human confirmation.
+5. **Theme vs method** — themes describe business analysis scenarios and start empty in the bundled template (tenants register their own); methods describe reusable analysis logic and the template keeps 异常归因分析 (拆解异动分析). Never treat agent capabilities as analysis themes.
+6. **Read-only** — never write to source systems; only managed write-back
+   channels declared in the tenant manifest may write, and they are audited.

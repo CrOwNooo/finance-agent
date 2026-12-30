@@ -1,0 +1,23 @@
+{
+  "name": "@finance-agent/tools-review",
+  "version": "0.1.0",
+  "description": "Review-lane tools for the finance-review preset: inspect daily scheduled runs, trigger the execution review with automatic rerun, and read review records.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": ["lib", "locale/*.json", "docs", "icon.svg", "README.md"],
+  "engines": {
+    "dsh": ">=0.2.0",
+    "node": ">=22.5"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0"
+  }
+}

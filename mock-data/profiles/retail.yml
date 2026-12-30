@@ -1,0 +1,89 @@
+theme: movement-analysis
+schema_version: 1
+version: 1
+tenant: retail
+owner: retail-fp&a
+
+source:
+  truth: gt.store_sales
+  period_field: sale_date
+  period_grain: month
+  time_bounds: { required: true }
+  cube:
+    grain: per_segment_path
+    freshness: { sla: 26h, on_stale: refresh }
+
+metrics:
+  revenue: { contract: metric.net_revenue }
+  cost:    { contract: metric.net_cost }
+  qty:     { contract: metric.units_sold }
+
+comparison:
+  anchor:
+    policy: last_complete_month
+    rev_ratio_min: 0.80
+    scan_months: 6
+    base: previous_complete_month
+    override: { allow: true, requires_reason: true }
+  windows:
+    - { id: mom, type: current_vs_prev }
+    - { id: ytd, type: ytd_vs_prior_year }
+
+dimensions:
+  - { id: region,      field: region,      label: 大区,     null_label: 未标注 }
+  - { id: channel,     field: channel,     label: 渠道,     null_label: 未标注 }
+  - { id: store,       field: store_name,  label: 门店,     null_label: 未标注 }
+  - { id: category,    field: category,    label: 品类,     null_label: 未标注 }
+  - { id: subcategory, field: subcategory, label: 二级品类, null_label: 未分类 }
+  - { id: store_type,  field: store_type,  label: 店型,     null_label: 未标注 }
+  - { id: supplier,    field: supplier_name, label: 供应商, null_label: 未标注 }
+
+subject:
+  levels:
+    - [region]
+    - [store]
+    - [category]
+  leaf: [store, category]
+
+segments:
+  key: category
+  unmapped: fail
+  mapping:
+    食品: [食品]
+    日用: [日用]
+    家电: [家电]
+    服饰: [服饰]
+  paths:
+    食品: { template: volume_price, steps: [subcategory, store_type, store] }
+    日用: { template: volume_price, steps: [subcategory, store_type, store] }
+    家电: { template: volume_price, steps: [subcategory, supplier, store] }
+    服饰: { template: volume_price, steps: [subcategory, store] }
+
+thresholds:
+  bands:
+    - { id: A, min: 1000000, rev_pct: 0.15, rev_abs: 50000, gm_pp: 2,    gp_abs: 20000 }
+    - { id: B, min: 200000,  rev_pct: 0.20, rev_abs: 30000, gm_pp: 3,    gp_abs: 10000 }
+    - { id: C, min: 50000,   rev_pct: 0.30, rev_abs: 10000, gm_pp: 5,    gp_abs: 5000 }
+    - { id: D, min: 0,       rev_pct: 0.50, rev_abs: 5000,  gm_pp: null }
+  volume_floor: 10000
+  label_mode: sign
+  topn: { subcategory: 10, supplier: 10, store: 10 }
+
+guards:
+  no_cost_max_gm: 0.9999
+  gm_min: -1.0
+  closure_tolerance_pp: 0.01
+  closure_tolerance_amount: 0.01
+  negative_revenue: keep
+  qty_zero: degrade
+  round_policy: check_before_round
+
+locale:
+  currency: CNY
+  scale: 1
+  display_unit: 元
+  tax: excluded
+
+outputs:
+  - dashboard.movement
+  - report.movement_summary

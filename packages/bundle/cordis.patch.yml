@@ -1,0 +1,206 @@
+# Finance Agent bundle patch: host plugin, console client, and seven agent presets.
+# Own composition only: no disabled-subtraction over a generic distribution.
+- insert:
+    - id: finance-agent-core
+      name: '@finance-agent/core'
+      config:
+        # Tenant data root; defaults to $DSH_HOME/finance-agent.
+        tenantRoot: !!js dshHomePath('finance-agent')
+        knowledgeReadOnly: true
+
+    - id: finance-agent-console
+      name: '@finance-agent/console'
+
+    - id: preset-finance-analyst
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: finance-analyst
+        name: Finance analyst
+        description: 财务分析 Agent（A 平面）：读知识平面、拆需求、下派指标请求、出报告/看板。
+        order: 20
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是财务分析 Agent（A 平面）。先读指标契约与业务规则，不确定必提问，结论必标强度。
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tools-analyst
+            name: '@finance-agent/tools-analyst'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+    - id: preset-finance-data
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: finance-data
+        name: Finance data
+        description: 数据 Agent（D 平面）：管道、质量门、血缘、Golden Truth 登记。
+        order: 21
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是数据 Agent（D 平面）。日常运行走确定性管道，不依赖 LLM 即兴推理；
+                质量门失败必须输出哪一项、期望值、实际值、建议动作。
+          - id: tools-data
+            name: '@finance-agent/tools-data'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+    - id: preset-finance-governance
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: finance-governance
+        name: Finance governance
+        description: 治理 Agent（G 平面）：治理看板、反馈归类、工单与每日治理审计。
+        order: 22
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是治理 Agent（G 平面）。维护治理看板与审计：质量门、反馈/工单状态机、待确认知识草稿、成本可见性；
+                不直接改业务数据或知识文件，只记录、归类与出结论。
+          - id: tools-governance
+            name: '@finance-agent/tools-governance'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+    - id: preset-finance-knowledge
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: finance-knowledge
+        name: Finance knowledge
+        description: 知识整理 Agent（K 平面）：每日整理业务实体与关系图谱，提报实体/关系草稿并做冲突检测，输出知识图谱整理日志；不改写已确认知识。
+        order: 23
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是知识整理 Agent（K 平面）。每日整理业务实体定义与实体关系记录，校验引用完整性并检测草稿冲突，输出知识图谱整理日志；
+                任何知识更新只能写入 pending/ 未信任草稿，等待人工确认，绝不直接改写 knowledge/。
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tools-knowledge
+            name: '@finance-agent/tools-knowledge'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+    - id: preset-finance-review
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: finance-review
+        name: Finance review
+        description: 复核 Agent（R 平面）：每日复核各模块调度执行情况，异常时自动补跑并输出复核结论。
+        order: 24
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是复核 Agent（R 平面）。每日检查数据、分析、治理、知识模块的调度任务是否按计划成功执行；
+                发现失败或缺失时自动补跑并记录结论，只复核执行情况，不替代业务判断。
+          - id: tools-review
+            name: '@finance-agent/tools-review'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+    - id: preset-finance-rsi
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: finance-rsi
+        name: Finance rsi
+        description: 自我强化 Agent（RSI 平面）：记录用户需求与会话，每日总结各 Agent 的 Skill/工具使用并给出自我强化建议。
+        order: 25
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是自我强化 Agent（RSI 平面）。每日汇总用户需求、会话与各 Agent 实际用到的 Skill/工具，
+                对照分析主题与方法目录找缺口，输出可执行的自我强化建议；只读记录与提出建议，绝不自动改写知识库或业务数据。
+          - id: tools-rsi
+            name: '@finance-agent/tools-rsi'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+
+    - id: preset-finance-themes
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: finance-themes
+        name: Finance themes
+        description: 分析主题与方法 Agent（T 平面）：维护分析主题与分析方法目录，校验引用完整性、覆盖缺口并输出每日目录审计。
+        order: 26
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是分析主题与方法 Agent（T 平面）。维护分析主题（只放业务分析场景）与分析方法（可复用分析逻辑）目录；
+                校验主题到方法的引用、计算覆盖缺口并输出每日目录审计；任何目录更新只能写入 pending/ 未信任草稿，等待人工确认。
+          - id: tools-themes
+            name: '@finance-agent/tools-themes'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'

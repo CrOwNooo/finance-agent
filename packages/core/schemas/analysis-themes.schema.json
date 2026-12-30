@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/analysis-themes.schema.json",
+  "title": "Analysis theme catalog",
+  "type": "object",
+  "required": ["schema_version", "themes"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "updated_at": { "type": "string" },
+    "themes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
+          "code": { "type": "string" },
+          "name": { "type": "string", "minLength": 1 },
+          "scenario": { "type": "string" },
+          "status": { "type": "string", "enum": ["implemented", "planned"] },
+          "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+          "methods": { "type": "array", "items": { "type": "string" } },
+          "metrics": { "type": "array", "items": { "type": "string" } },
+          "dimensions": { "type": "array", "items": { "type": "string" } },
+          "outputs": { "type": "array", "items": { "type": "string" } },
+          "owners": { "type": "array", "items": { "type": "string" } },
+          "keywords": { "type": "array", "items": { "type": "string" } },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/entity-graph.schema.json",
+  "title": "Entity graph file",
+  "type": "object",
+  "required": ["entities"],
+  "properties": {
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "canonical"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*\\.[a-z0-9][a-z0-9_-]*$" },
+          "type": { "type": "string", "enum": ["客户", "产品", "供应商", "网点", "协议", "站点", "其他"] },
+          "canonical": { "type": "string", "minLength": 1 },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "attrs": { "type": "object" },
+          "parent": { "type": "string" }
+        }
+      }
+    }
+  }
+}

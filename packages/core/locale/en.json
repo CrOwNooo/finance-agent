@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Finance Agent core",
+    "description": "Host services for Finance Agent: tenant data paths, knowledge-plane reads, analysis theme/method catalog, RSI requirement/session capture, credential references, the read-only gate and bundled knowledge skills.",
+    "detail": "docs/DETAIL.md"
+  }
+}

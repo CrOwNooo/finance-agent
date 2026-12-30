@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Finance Agent 知识整理工具",
+    "description": "finance-knowledge preset 的知识泳道工具：列出业务实体定义与实体关系、读取知识文件、查看待确认的实体/关系草稿、提报实体图谱草稿、运行每日知识图谱整理日志。"
+  }
+}

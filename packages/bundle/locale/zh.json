@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Finance Agent 财务数据与分析",
+    "description": "开源 DSH 整合包：host 服务、侧边栏「财务工作台」与七个可独立开关的 Agent preset（分析主题、自我强化 RSI 等），共享同一份业务知识平面。",
+    "detail": "docs/DETAIL.md"
+  }
+}

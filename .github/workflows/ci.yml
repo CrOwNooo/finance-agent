@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyYAML
+        run: python -m pip install pyyaml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Desensitization scan
+        run: python3 tools/scan_leaks.py
+      - name: Schema validation
+        run: python3 tools/validate.py
+      - name: Repository checks
+        run: python3 tools/check_repo.py
+      - name: Core smoke tests
+        run: node tools/test_core.mjs
+      - name: Governance tests
+        run: node tests/governance.mjs
+      - name: Connector contract tests
+        run: node tests/connectors.mjs
+      - name: Core plugin smoke
+        run: node tests/plugin-smoke.mjs
+      - name: End-to-end mock run (golden output)
+        run: node tests/e2e.mjs
+      - name: Performance smoke
+        run: node tests/perf.mjs
+      - name: Mock data regeneration check
+        run: |
+          python3 mock-data/generate.py
+          git diff --exit-code mock-data/

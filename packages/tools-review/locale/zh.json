@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Finance Agent 复核工具",
+    "description": "finance-review preset 的复核泳道工具：查看每日调度运行记录、触发执行复核并自动补跑、读取复核结论。"
+  }
+}

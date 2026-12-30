@@ -1,0 +1,100 @@
+theme: movement-analysis
+schema_version: 1
+version: 1
+tenant: acme
+owner: finance-bp
+
+source:
+  truth: gt.settle_detail
+  period_field: settle_date
+  period_grain: month
+  time_bounds: { required: true }
+  cube:
+    grain: per_segment_path
+    freshness: { sla: 26h, on_stale: refresh }
+
+metrics:
+  revenue: { contract: metric.net_revenue }
+  cost:    { contract: metric.net_cost }
+  qty:     { contract: metric.service_qty, optional: true }
+
+comparison:
+  anchor:
+    policy: last_complete_month
+    rev_ratio_min: 0.80
+    scan_months: 6
+    base: previous_complete_month
+    override: { allow: true, requires_reason: true }
+  windows:
+    - { id: mom, type: current_vs_prev }
+    - { id: ytd, type: ytd_vs_prior_year }
+
+dimensions:
+  - { id: region,        field: region_code,          label: 区域,     null_label: 未标注 }
+  - { id: business_line, field: business_line,           label: 业务线,   null_label: 未标注 }
+  - { id: client,        field: client_name,           label: 客户,     null_label: 未标注 }
+  - { id: product,       field: product_name, label: 产品,     null_label: 未标注 }
+  - { id: site_type,     field: site_type,      label: 站点类型, null_label: 未标注 }
+  - { id: site,          field: site_name,             label: 站点,     null_label: 未标注 }
+  - { id: network,       field: network_code,      label: 网点,     null_label: 未标注 }
+  - { id: city_type,     field: city_tier,               label: 城市类型, null_label: 未标注 }
+  - { id: citypair,      concat: [origin_city, "→", destination_city], label: 城市对, null_label: 未标注 }
+  - { id: carlevel,      field: vehicle_class,         label: 车型,     null_label: 未标注 }
+  - { id: l1,            field: category_l1, label: L1,   null_label: 未分层 }
+  - { id: l3,            field: category_l3, label: L3,   null_label: 未分层 }
+  - { id: agreement,     field: contract_code, label: 协议,     null_label: 无协议 }
+
+subject:
+  levels:
+    - [region]
+    - [business_line]
+    - [client]
+    - [product]
+  leaf: [client, product]
+
+segments:
+  key: product
+  unmapped: fail
+  mapping:
+    A:  [云端候机厅, 单次候机厅, 快速通道, 嘉宾接待, 尊享接待, 优先通行, 列车餐食]
+    B:  [专车接送, 城市快车, 包车出行, 跨城接送, 车联增值]
+    C:  [电子券, 支付立减, 通用礼券, 精选好物, 健康权益, 健康体检, 酒店住宿, 演出票务]
+    D1: [会籍服务费, 品牌联名, 年度会员, 出行权益卡]
+    D2: [系统运维服务, 主题活动, 营销场景]
+    D3: [出行管家, 权益礼包, 其他服务]
+  paths:
+    A:  { template: volume_price, steps: [site_type, site, network] }
+    B:  { template: volume_price, steps: [city_type, citypair, carlevel, network] }
+    C:  { template: volume_price, steps: [l1, l3, network] }
+    D1: { template: subscription, steps: [agreement] }
+    D2: { template: project,      steps: [agreement] }
+    D3: { template: volume_price, steps: [network] }
+
+thresholds:
+  bands:
+    - { id: A, min: 100, rev_pct: 0.15, rev_abs: 5,   gm_pp: 2,    gp_abs: 2 }
+    - { id: B, min: 20,  rev_pct: 0.20, rev_abs: 3,   gm_pp: 3,    gp_abs: 1 }
+    - { id: C, min: 5,   rev_pct: 0.30, rev_abs: 1,   gm_pp: 5,    gp_abs: 0.5 }
+    - { id: D, min: 0,   rev_pct: 0.50, rev_abs: 0.5, gm_pp: null }
+  volume_floor: 1
+  label_mode: sign
+  topn: { site: 10, citypair: 10, l3: 10, network: 8 }
+
+guards:
+  no_cost_max_gm: 0.9999
+  gm_min: -1.0
+  closure_tolerance_pp: 0.01
+  closure_tolerance_amount: 0.0001
+  negative_revenue: keep
+  qty_zero: degrade
+  round_policy: check_before_round
+
+locale:
+  currency: USD
+  scale: 10000
+  display_unit: 万$
+  tax: excluded
+
+outputs:
+  - dashboard.movement
+  - report.movement_summary

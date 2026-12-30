@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/entity-relationship.schema.json",
+  "title": "Business entity relationship records",
+  "type": "object",
+  "required": ["relationships"],
+  "properties": {
+    "relationships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "type", "target"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
+          "source": { "type": "string", "minLength": 1 },
+          "type": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "attrs": { "type": "object" },
+          "evidence": { "type": "string" }
+        }
+      }
+    }
+  }
+}

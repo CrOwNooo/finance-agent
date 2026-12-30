@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Finance Agent 核心服务",
+    "description": "Finance Agent 的宿主服务：租户数据路径、知识平面读取、分析主题/方法目录、RSI 需求与会话记录、凭据引用、只读闸与内置知识技能。",
+    "detail": "docs/DETAIL.md"
+  }
+}

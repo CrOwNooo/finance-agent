@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/feedback-item.schema.json",
+  "title": "Feedback item",
+  "type": "object",
+  "required": ["id", "target", "text", "author", "created_at", "state"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 },
+    "text": { "type": "string", "minLength": 1 },
+    "author": { "type": "string" },
+    "created_at": { "type": "string" },
+    "state": {
+      "type": "string",
+      "enum": ["new", "triaged", "deduped", "ticketed", "confirmed", "scheduled", "closed", "rejected"]
+    },
+    "category": { "type": "string", "enum": ["口径问题", "数据问题", "解读问题"] },
+    "ticket": { "type": "string" },
+    "notified_at": { "type": "string" }
+  }
+}

@@ -1,0 +1,13 @@
+.DS_Store
+*.log
+node_modules/
+*.sqlite
+*.sqlite-journal
+*.tgz
+.venv/
+__pycache__/
+coverage/
+dist/
+.plugin-market-cache/
+tenants/
+demo-output/

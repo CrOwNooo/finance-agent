@@ -1,0 +1,23 @@
+{
+  "name": "@finance-agent/tools-rsi",
+  "version": "0.1.0",
+  "description": "RSI-lane tools for the finance-rsi preset: list captured user requirements and sessions, read daily agent skill/tool usage summaries, list self-reinforcement proposals and run the RSI summary.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": ["lib", "locale/*.json", "docs", "icon.svg", "README.md"],
+  "engines": {
+    "dsh": ">=0.2.0",
+    "node": ">=22.5"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0"
+  }
+}

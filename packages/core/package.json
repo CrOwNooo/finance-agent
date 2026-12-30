@@ -1,0 +1,36 @@
+{
+  "name": "@finance-agent/core",
+  "version": "0.1.0",
+  "description": "Finance Agent host services: tenant paths, knowledge read, credentials, read-only gate, audit, and bundled skills.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./paths": "./lib/paths.js",
+    "./schemas/*": "./schemas/*",
+    "./skills/*": "./skills/*",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "tools",
+    "schemas",
+    "skills",
+    "templates",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "engines": {
+    "dsh": ">=0.2.0",
+    "node": ">=22.5"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0",
+    "@deepseek-ai/dsh-skill": ">=0.2.0"
+  }
+}

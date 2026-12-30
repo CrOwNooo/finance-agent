@@ -1,0 +1,39 @@
+pipeline: movement_cube_retail
+description: Extract the retail store sales CSV into Golden Truth, run quality gates and materialize the movement cube per segment path.
+schedule: "0 6 * * *"
+timezone: Asia/Shanghai
+concurrency: 1
+retry: { max_attempts: 2, backoff_ms: 200, backoff_factor: 2 }
+timeout_ms: 120000
+steps:
+  - id: extract
+    type: extract
+    connector: file.csv
+    config:
+      truth: gt.store_sales
+      file: artifacts/raw/store_sales.csv
+    produce: [gt.store_sales]
+
+  - id: gate
+    type: quality_gate
+    depends_on: [extract]
+    checks: [completeness, timeliness, variance, consistency, drift]
+    on_fail: block
+    config:
+      truth: gt.store_sales
+      profile: knowledge/themes/movement-analysis/retail.yml
+      contracts: knowledge/metrics/retail-contracts.yml
+      rules:
+        completeness: { threshold: 0.9 }
+        timeliness: { sla_hours: 26 }
+        variance: { threshold: 0.2 }
+        blocking: [completeness, timeliness, variance, consistency]
+
+  - id: cube
+    type: movement_cube
+    depends_on: [gate]
+    config:
+      truth: gt.store_sales
+      profile: knowledge/themes/movement-analysis/retail.yml
+      contracts: knowledge/metrics/retail-contracts.yml
+    output: cube_movement

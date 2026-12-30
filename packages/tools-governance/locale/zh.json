@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Finance Agent 治理工具",
+    "description": "finance-governance preset 的治理泳道工具：读取治理看板、刷新治理快照、归类反馈与创建工单。"
+  }
+}

@@ -1,0 +1,3 @@
+# 业务实体关系记录（source → type → target）
+# 一条关系对应一个业务事实，source / target 必须引用已登记的实体 id。
+relationships: []

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/business-rule.schema.json",
+  "title": "Business rules file",
+  "type": "object",
+  "required": ["rules"],
+  "properties": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "rule"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "kind": { "type": "string", "enum": ["术语", "筛选纪律", "判定标准", "已知坑"] },
+          "applies_to": { "type": "array", "items": { "type": "string" } },
+          "rule": { "type": "string", "minLength": 1 },
+          "mitigation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

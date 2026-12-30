@@ -1,0 +1,24 @@
+tenant: retail
+contracts:
+  - key: metric.net_revenue
+    name: 净销售额
+    version: 1
+    source: gt.store_sales
+    definition: SUM(net_revenue_cny)
+    filters:
+      - record_status = '正常'
+    note: 退货行 is_return=1（负收入）保留，不得按 rev>0 过滤
+  - key: metric.net_cost
+    name: 销售成本
+    version: 1
+    source: gt.store_sales
+    definition: SUM(cogs_cny)
+    filters:
+      - record_status = '正常'
+  - key: metric.units_sold
+    name: 销售件数
+    version: 1
+    source: gt.store_sales
+    definition: SUM(units_sold)
+    filters:
+      - record_status = '正常'

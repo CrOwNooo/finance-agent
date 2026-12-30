@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/movement-profile.schema.json",
+  "title": "Movement analysis profile",
+  "type": "object",
+  "required": [
+    "theme", "schema_version", "version", "tenant", "source", "metrics",
+    "comparison", "dimensions", "subject", "segments", "thresholds", "guards", "locale"
+  ],
+  "properties": {
+    "theme": { "type": "string", "const": "movement-analysis" },
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "version": { "type": "integer", "minimum": 1 },
+    "tenant": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "owner": { "type": "string" },
+    "source": {
+      "type": "object",
+      "required": ["truth", "period_field", "period_grain", "time_bounds"],
+      "properties": {
+        "truth": { "type": "string", "pattern": "^gt\\." },
+        "period_field": { "type": "string", "minLength": 1 },
+        "period_grain": { "type": "string", "enum": ["day", "week", "month", "quarter"] },
+        "time_bounds": {
+          "type": "object",
+          "required": ["required"],
+          "properties": { "required": { "type": "boolean", "const": true } }
+        },
+        "cube": {
+          "type": "object",
+          "properties": {
+            "grain": { "type": "string", "enum": ["per_segment_path", "full_cross"] },
+            "freshness": {
+              "type": "object",
+              "required": ["sla", "on_stale"],
+              "properties": {
+                "sla": { "type": "string", "pattern": "^[0-9]+(h|m|d)$" },
+                "on_stale": { "type": "string", "enum": ["refresh", "warn", "block"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["revenue", "cost"],
+      "properties": {
+        "revenue": { "$ref": "#/$defs/metricRef" },
+        "cost": { "$ref": "#/$defs/metricRef" },
+        "qty": { "$ref": "#/$defs/metricRef" }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "required": ["anchor", "windows"],
+      "properties": {
+        "anchor": {
+          "type": "object",
+          "required": ["policy", "rev_ratio_min", "scan_months", "base"],
+          "properties": {
+            "policy": { "type": "string", "enum": ["last_complete_month", "manual"] },
+            "rev_ratio_min": { "type": "number", "minimum": 0, "maximum": 1 },
+            "scan_months": { "type": "integer", "minimum": 1 },
+            "base": { "type": "string", "enum": ["previous_complete_month"] },
+            "override": {
+              "type": "object",
+              "properties": {
+                "allow": { "type": "boolean" },
+                "requires_reason": { "type": "boolean" }
+              }
+            }
+          }
+        },
+        "windows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "type"],
+            "properties": {
+              "id": { "type": "string" },
+              "type": { "type": "string", "enum": ["current_vs_prev", "ytd_vs_prior_year"] }
+            }
+          }
+        }
+      }
+    },
+    "dimensions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "null_label"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "field": { "type": "string" },
+          "concat": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+          "label": { "type": "string" },
+          "null_label": { "type": "string" }
+        },
+        "oneOf": [
+          { "required": ["field"] },
+          { "required": ["concat"] }
+        ]
+      }
+    },
+    "subject": {
+      "type": "object",
+      "required": ["levels", "leaf"],
+      "properties": {
+        "levels": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+        },
+        "leaf": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
+    "segments": {
+      "type": "object",
+      "required": ["key", "unmapped", "mapping", "paths"],
+      "properties": {
+        "key": { "type": "string" },
+        "unmapped": { "type": "string", "enum": ["fail", "bucket"] },
+        "mapping": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        },
+        "paths": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["template", "steps"],
+            "properties": {
+              "template": { "type": "string", "enum": ["volume_price", "subscription", "project"] },
+              "steps": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "required": ["bands", "volume_floor", "label_mode"],
+      "properties": {
+        "bands": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "min", "rev_pct", "rev_abs", "gm_pp"],
+            "properties": {
+              "id": { "type": "string" },
+              "min": { "type": "number", "minimum": 0 },
+              "rev_pct": { "type": "number", "minimum": 0 },
+              "rev_abs": { "type": "number", "minimum": 0 },
+              "gm_pp": { "type": ["number", "null"] },
+              "gp_abs": { "type": "number", "minimum": 0 }
+            }
+          }
+        },
+        "volume_floor": { "type": "number", "minimum": 0 },
+        "label_mode": { "type": "string", "enum": ["sign"] },
+        "topn": { "type": "object", "additionalProperties": { "type": "integer", "minimum": 1 } }
+      }
+    },
+    "guards": {
+      "type": "object",
+      "required": ["closure_tolerance_pp", "closure_tolerance_amount", "negative_revenue", "qty_zero"],
+      "properties": {
+        "no_cost_max_gm": { "type": "number" },
+        "gm_min": { "type": "number" },
+        "closure_tolerance_pp": { "type": "number", "minimum": 0 },
+        "closure_tolerance_amount": { "type": "number", "minimum": 0 },
+        "negative_revenue": { "type": "string", "enum": ["keep"] },
+        "qty_zero": { "type": "string", "enum": ["degrade"] },
+        "round_policy": { "type": "string", "enum": ["check_before_round"] }
+      }
+    },
+    "locale": {
+      "type": "object",
+      "required": ["currency", "scale", "display_unit"],
+      "properties": {
+        "currency": { "type": "string" },
+        "scale": { "type": "number", "minimum": 1 },
+        "display_unit": { "type": "string" },
+        "tax": { "type": "string", "enum": ["included", "excluded"] }
+      }
+    },
+    "outputs": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "metricRef": {
+      "type": "object",
+      "required": ["contract"],
+      "properties": {
+        "contract": { "type": "string", "pattern": "^metric\\." },
+        "optional": { "type": "boolean" }
+      }
+    }
+  }
+}

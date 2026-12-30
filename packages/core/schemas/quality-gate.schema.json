@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/quality-gate.schema.json",
+  "title": "Quality gate rule set",
+  "type": "object",
+  "required": ["checks"],
+  "properties": {
+    "checks": {
+      "type": "object",
+      "properties": {
+        "completeness": { "$ref": "#/$defs/check" },
+        "timeliness": { "$ref": "#/$defs/check" },
+        "variance": { "$ref": "#/$defs/check" },
+        "consistency": { "$ref": "#/$defs/check" },
+        "drift": { "$ref": "#/$defs/check" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "required": ["enabled", "blocking"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "blocking": { "type": "boolean" },
+        "rule": { "type": "string" },
+        "threshold": { "type": "number" },
+        "window": { "type": "string" },
+        "expect": { "type": "string" }
+      }
+    }
+  }
+}

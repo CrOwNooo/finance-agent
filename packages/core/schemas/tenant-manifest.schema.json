@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/tenant-manifest.schema.json",
+  "title": "Tenant manifest",
+  "type": "object",
+  "required": ["schema_version", "tenant"],
+  "properties": {
+    "schema_version": { "type": "integer", "minimum": 1 },
+    "tenant": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,62}$" },
+    "created_at": { "type": "string" },
+    "writeback": { "type": "array", "items": { "type": "string" } },
+    "pii_policy": { "type": "string", "enum": ["mask", "hash", "allow"] },
+    "allowed_roots": { "type": "array", "items": { "type": "string" } }
+  }
+}

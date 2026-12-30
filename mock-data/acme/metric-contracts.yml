@@ -1,0 +1,26 @@
+tenant: acme
+contracts:
+  - key: metric.net_revenue
+    name: 净收入
+    version: 1
+    source: gt.settle_detail
+    definition: SUM(revenue_usd)
+    filters:
+      - revenue_row_status = '正常'
+      - revenue_row_type = 'normal'
+  - key: metric.net_cost
+    name: 净成本
+    version: 1
+    source: gt.settle_detail
+    definition: SUM(cost_usd)
+    filters:
+      - cost_row_status = '正常'
+      - cost_row_type = 'normal'
+  - key: metric.service_qty
+    name: 服务人次
+    version: 1
+    source: gt.settle_detail
+    definition: SUM(service_units)
+    filters:
+      - revenue_row_status = '正常'
+      - revenue_row_type = 'normal'

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/run-record.schema.json",
+  "title": "Pipeline run record",
+  "type": "object",
+  "required": ["run_id", "pipeline", "tenant", "status", "started_at"],
+  "properties": {
+    "run_id": { "type": "string", "minLength": 1 },
+    "pipeline": { "type": "string" },
+    "tenant": { "type": "string" },
+    "status": { "type": "string", "enum": ["queued", "running", "succeeded", "failed", "blocked", "cancelled"] },
+    "started_at": { "type": "string" },
+    "finished_at": { "type": "string" },
+    "idempotent_key": { "type": "string" },
+    "inputs": { "type": "array", "items": { "type": "object" } },
+    "outputs": { "type": "array", "items": { "type": "object" } },
+    "gates": { "type": "array", "items": { "type": "object" } },
+    "error": { "type": "object" }
+  }
+}

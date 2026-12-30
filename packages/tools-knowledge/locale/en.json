@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Finance Agent knowledge tools",
+    "description": "Knowledge-lane tools for the finance-knowledge preset: list business entity definitions and relationships, read knowledge files, inspect pending entity/relationship drafts, propose graph drafts and run the daily knowledge graph log."
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "finance-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Finance Agent: open-source DSH bundle for finance data and analysis.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "scan": "python3 tools/scan_leaks.py",
+    "validate": "python3 tools/validate.py",
+    "check": "python3 tools/check_repo.py",
+    "test": "python3 tools/check_repo.py && node tools/test_core.mjs && node tests/governance.mjs && node tests/connectors.mjs && node tests/plugin-smoke.mjs && node tests/instance.mjs && node tests/e2e.mjs && node tests/perf.mjs",
+    "verify": "python3 tools/scan_leaks.py && python3 tools/validate.py && npm test"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

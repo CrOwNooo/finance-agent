@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Finance Agent RSI tools",
+    "description": "RSI-lane tools for the finance-rsi preset: inspect captured user requirements and sessions, read daily agent skill/tool usage summaries, list self-reinforcement proposals and run the RSI summary."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Finance Agent RSI 工具",
+    "description": "finance-rsi preset 的自我强化泳道工具：查看用户需求与会话记录、读取各 Agent 每日 Skill/工具使用总结、列出自我强化建议并触发 RSI 总结。"
+  }
+}

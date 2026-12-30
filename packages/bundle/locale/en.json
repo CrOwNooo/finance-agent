@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Finance Agent",
+    "description": "Open-source DSH bundle: host services, sidebar Finance Workbench and seven independently toggleable agent presets (including themes catalog and RSI), sharing one business knowledge plane.",
+    "detail": "docs/DETAIL.md"
+  }
+}

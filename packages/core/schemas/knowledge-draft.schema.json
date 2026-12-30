@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://finance-agent.dev/schemas/knowledge-draft.schema.json",
+  "title": "Knowledge plane draft (pending/)",
+  "type": "object",
+  "required": ["draft_id", "kind", "trust", "source", "content", "state"],
+  "properties": {
+    "draft_id": { "type": "string", "minLength": 1 },
+    "kind": { "type": "string", "enum": ["metric-contract", "entity", "entity-relationship", "business-rule", "movement-profile", "glossary", "analysis-theme", "analysis-method"] },
+    "key": { "type": "string" },
+    "trust": { "type": "string", "const": "untrusted" },
+    "source": {
+      "type": "object",
+      "required": ["kind", "ref", "captured_at"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["session", "feedback", "manual", "tool", "import"] },
+        "ref": { "type": "string" },
+        "captured_at": { "type": "string" },
+        "actor": { "type": "string" }
+      }
+    },
+    "content": { "type": "string" },
+    "state": { "type": "string", "enum": ["pending", "confirmed", "rejected", "conflict"] },
+    "conflicts_with": { "type": "array", "items": { "type": "string" } }
+  }
+}

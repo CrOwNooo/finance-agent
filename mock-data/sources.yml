@@ -1,0 +1,37 @@
+# Mock 数据源清单（由 generate.py 生成）
+tenants:
+  - id: acme
+    name: Acme 差旅权益结算（结算明细，虚构字段名）
+    profile: profiles/acme.yml
+    contracts: acme/metric-contracts.yml
+    sources:
+      - truth: gt.settle_detail
+        file: acme/settle_detail.csv
+        format: csv
+        rows: 1650
+        period_field: settle_date
+        currency: USD
+    expected:
+      anchor: 2026-10
+      base: 2026-09
+      windows: [mom, ytd]
+      incomplete_month: 2026-11        # 收入 < 80%，锚点应回落到 2026-10
+      edge_cases: [负收入冲正, 无成本行, 零收入有成本, 基期为零, 本期为零, 其他变化, 维度缺失, 过滤行, 脏日期]
+
+  - id: retail
+    name: Retail 连锁门店销售（完全不同维度体系）
+    profile: profiles/retail.yml
+    contracts: retail/metric-contracts.yml
+    sources:
+      - truth: gt.store_sales
+        file: retail/store_sales.csv
+        format: csv
+        rows: 1166
+        period_field: sale_date
+        currency: CNY
+    expected:
+      anchor: 2026-10
+      base: 2026-09
+      windows: [mom, ytd]
+      incomplete_month: 2026-11
+      edge_cases: [退货负收入, 无成本行, 零收入有成本, 基期为零, 本期为零, 其他变化, 维度缺失, 作废行, 脏日期]

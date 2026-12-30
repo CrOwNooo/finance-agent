@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Finance Agent console",
+    "description": "Sidebar console for the Finance Agent instance: agent modules, run logs, knowledge base (business entity definitions, entity relationships, knowledge graph logs), analysis themes & methods, requirements & RSI records, and governance board."
+  }
+}
