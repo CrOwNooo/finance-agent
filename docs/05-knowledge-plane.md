@@ -151,9 +151,9 @@ knowledge/
 
 分析主题与方法目录仍存放在知识平面 `knowledge/themes/`，对所有 Agent 只读共享；但维护权（登记、校验、审计、草稿确认）归独立模块 `themes`（见 [23-analysis-themes-module.md](23-analysis-themes-module.md)），`knowledge` 模块不再读写这两个文件：
 
-- **分析主题**（`knowledge/themes/analysis-themes.yml`）：业务分析场景，只放业务场景；仓库模板默认主题列表为空（不内置任何公司业务主题），由租户经 `themes` 模块按需登记。Agent 能力项（编排、主题注册、报告生成、看板、记忆、可观测等）不进入主题清单。
-- **分析方法**（`knowledge/themes/analysis-methods.yml`）：可复用的分析逻辑；仓库模板仅保留异常归因分析（拆解异动分析）一种方法，更多方法由租户经 `themes` 模块按需登记。
-- 主题通过 `methods` 引用方法；加载目录时反查方法侧 `used_by`，缺失引用记入 `coverage.broken_refs`，未被引用的方法记入 `coverage.uncovered_methods`。
+- **分析主题**（`knowledge/themes/analysis-themes.yml`）：业务分析场景，只放业务场景。仓库模板带一个用 mock 数据写的示例主题 `theme.operating-movement-attribution`（经营异动归因，implemented）；租户可直接沿用、改写或删除，删除后 `themes: []` 即为空目录。Agent 能力项（编排、主题注册、报告生成、看板、记忆、可观测等）不进入主题清单。
+- **分析方法**（`knowledge/themes/analysis-methods.yml`）：可复用的分析逻辑。仓库模板自带 4 步通用方法链，均标 `baseline: true` 且带 `stage`：问题拆解（M1）→ 指标设计（M2）→ 阈值与异常判定（M3）→ 异常归因分析（M4）。基线方法即使未被主题引用也不计入覆盖缺口。
+- 主题通过 `methods` 引用方法；加载目录时反查方法侧 `used_by`，缺失引用记入 `coverage.broken_refs`，未被引用的**非基线**方法记入 `coverage.uncovered_methods`；基线方法另记 `coverage.baseline_methods` 与按 `stage` 排序的 `coverage.method_chain`。
 - `themes` 模块的每日目录审计输出 `instance/themes/<tenant>.json` 与 `instance/reports/themes/<tenant>-<date>.md`；新增/修改主题与方法仍走草稿协议（`analysis-theme` / `analysis-method`），人工确认后合并进 YAML。
 - 知识整理模块（`knowledge`）不再读写这两个文件，也不再生成主题/方法/覆盖缺口段落；其职责收敛为业务实体定义、实体关系记录与知识图谱整理日志（见 5.2）。
 

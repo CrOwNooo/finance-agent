@@ -97,7 +97,7 @@ MIT，见 [LICENSE](LICENSE)。
 | 20 | [docs/20-testing.md](docs/20-testing.md) | 测试分层、黄金期望、契约测试、e2e smoke、CI |
 | 21 | [docs/21-release.md](docs/21-release.md) | 插件市场发布、双语、README 形态、开源 MVP 切片 |
 | 22 | [docs/22-multi-agent-instance.md](docs/22-multi-agent-instance.md) | 多 Agent 实例：七个模块、RSI 需求记录与自我强化、每日任务、开关语义、工作台与 API |
-| 23 | [docs/23-analysis-themes-module.md](docs/23-analysis-themes-module.md) | 分析主题与方法模块（themes）：独立模块、目录审计、草稿归属、工具包、API 与控制台页签 |
+| 23 | [docs/23-analysis-themes-module.md](docs/23-analysis-themes-module.md) | 分析主题与方法模块（themes）：独立模块、目录审计、草稿归属、工具包、API 与控制台页签；4 步通用方法链与 mock 数据示例主题 |
 | 99 | [docs/99-background-lessons.md](docs/99-background-lessons.md) | 背景与经验来源 |
 | ADR | [docs/adr/](docs/adr/) | 0001 管道引擎 · 0002 契约与主题 · 0003 实体存储 · 0004 存储格式 |
 

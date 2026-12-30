@@ -260,6 +260,10 @@ window.__ModuleLoader__.load({
       '主题 {count}': 'Themes {count}',
       '方法 {count}': 'Methods {count}',
       '未覆盖方法 {count}': 'Uncovered methods {count}',
+      '基线方法': 'Baseline method',
+      '阶段 {stage}': 'Stage {stage}',
+      '通用方法链 {chain}': 'Baseline method chain {chain}',
+      '未覆盖方法（不含基线） {count}': 'Uncovered methods (baseline excluded) {count}',
       '断链 {count}': 'Broken refs {count}',
       '已落地 {implemented} / 规划 {planned}': 'Implemented {implemented} / planned {planned}',
       '每日 08:15 由主题模块生成': 'Generated daily at 08:15 by the Themes module',
@@ -1336,6 +1340,18 @@ window.__ModuleLoader__.load({
             !enabled ? h('div', { className: 'fa-banner warn' },
               h(Icon, { name: 'alert', size: 15 }),
               h('div', null, t('分析主题与方法模块已停用：每日目录审计与主题/方法草稿确认已关闭，仅可查看历史目录。'))) : null,
+            methodList.some(method => method.baseline || method.stage)
+              ? h('div', { className: 'fa-banner' },
+                h(Icon, { name: 'activity', size: 15 }),
+                h('div', null, t('通用方法链 {chain}', {
+                  chain: methodList
+                    .filter(method => method.baseline || method.stage)
+                    .slice()
+                    .sort((a, b) => (a.stage ?? 0) - (b.stage ?? 0))
+                    .map(method => `${method.stage ?? '-'}. ${method.name || method.id}`)
+                    .join(' → '),
+                })))
+              : null,
             h('div', { className: 'fa-stats' },
               h('div', { className: 'fa-stat' },
                 h('div', { className: 'fa-stat-label' }, h(Icon, { name: 'layers', size: 12 }), t('主题 {count}', { count: themeList.length })),
@@ -1344,7 +1360,7 @@ window.__ModuleLoader__.load({
               h('div', { className: 'fa-stat' },
                 h('div', { className: 'fa-stat-label' }, h(Icon, { name: 'activity', size: 12 }), t('方法 {count}', { count: methodList.length })),
                 h('div', { className: 'fa-stat-value' }, String(methodList.length)),
-                h('div', { className: 'fa-stat-hint' }, t('未覆盖方法 {count}', { count: uncovered.length }))),
+                h('div', { className: 'fa-stat-hint' }, t('未覆盖方法（不含基线） {count}', { count: uncovered.length }))),
               h('div', { className: 'fa-stat' },
                 h('div', { className: 'fa-stat-label' }, h(Icon, { name: 'alert', size: 12 }), t('断链 {count}', { count: broken.length })),
                 h('div', { className: 'fa-stat-value', style: { color: broken.length > 0 ? 'var(--fa-err-text)' : undefined } }, String(broken.length)),
@@ -1385,6 +1401,8 @@ window.__ModuleLoader__.load({
                   },
                   h('div', { className: 'fa-agent-name' },
                     h('span', null, `${method.code || ''} ${method.name || method.id}`.trim()),
+                    method.stage ? h('span', { className: 'fa-chip' }, t('阶段 {stage}', { stage: method.stage })) : null,
+                    method.baseline ? h(Badge, { tone: 'info', dot: true }, t('基线方法')) : null,
                     h('span', { className: 'fa-chip' }, method.id)),
                   method.intent ? h('div', { className: 'fa-agent-desc', style: { marginTop: 0 } }, method.intent) : null,
                   Array.isArray(method.used_by) && method.used_by.length > 0

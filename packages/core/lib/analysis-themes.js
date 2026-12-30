@@ -71,11 +71,13 @@ export async function loadAnalysisCatalog(tenantRoot, tenantId) {
   })
   const methods = rawMethods.filter(item => item && item.id).map(method => ({
     ...method,
+    baseline: Boolean(method.baseline),
     used_by: usedBy.get(method.id) ?? [],
   }))
   const implemented = themes.filter(theme => theme.status === 'implemented')
   const planned = themes.filter(theme => theme.status !== 'implemented')
-  const uncovered = methods.filter(method => (usedBy.get(method.id) ?? []).length === 0)
+  const baselineMethods = methods.filter(method => method.baseline)
+  const uncovered = methods.filter(method => !method.baseline && (usedBy.get(method.id) ?? []).length === 0)
   const catalog = {
     tenant: tenantId,
     themes,
@@ -89,6 +91,10 @@ export async function loadAnalysisCatalog(tenantRoot, tenantId) {
       planned_themes: planned.length,
       total_methods: methods.length,
       uncovered_methods: uncovered.map(method => method.id),
+      baseline_methods: baselineMethods.map(method => method.id),
+      method_chain: baselineMethods
+        .map(method => ({ id: method.id, code: method.code ?? null, name: method.name ?? method.id, stage: method.stage ?? null }))
+        .sort((a, b) => (a.stage ?? 0) - (b.stage ?? 0)),
       broken_refs: brokenRefs,
       implemented_ids: implemented.map(theme => theme.id),
       planned_ids: planned.map(theme => theme.id),
@@ -155,7 +161,10 @@ function renderAuditReport({ tenantId, date, catalog }) {
   lines.push('## 概览')
   lines.push('')
   lines.push(`- 分析主题：${coverage.total_themes}（已落地 ${coverage.implemented_themes} / 规划 ${coverage.planned_themes}）`)
-  lines.push(`- 分析方法：${coverage.total_methods}（未被主题引用 ${coverage.uncovered_methods.length}）`)
+  lines.push(`- 分析方法：${coverage.total_methods}（基线方法 ${coverage.baseline_methods.length} / 未被主题引用 ${coverage.uncovered_methods.length}）`)
+  if (coverage.method_chain.length > 0) {
+    lines.push(`- 通用方法链：${coverage.method_chain.map(item => `${item.stage ?? '-'}. ${item.name}`).join(' → ')}`)
+  }
   lines.push(`- 断链引用：${coverage.broken_refs.length}`)
   lines.push(`- 主题来源：${catalog.sources.themes}；方法来源：${catalog.sources.methods}`)
   lines.push('')
@@ -173,8 +182,9 @@ function renderAuditReport({ tenantId, date, catalog }) {
   lines.push('')
   if (catalog.methods.length === 0) lines.push('- （无）')
   for (const method of catalog.methods) {
-    const used = method.used_by.length > 0 ? method.used_by.join(', ') : '未被主题引用'
-    lines.push(`- ${method.code ?? '-'} ${method.name ?? method.id} · 主题：${used}`)
+    const used = method.used_by.length > 0 ? method.used_by.join(', ') : (method.baseline ? '基线方法（无主题引用亦不计缺口）' : '未被主题引用')
+    const tag = method.baseline ? ` · 阶段 ${method.stage ?? '-'} · 基线` : ''
+    lines.push(`- ${method.code ?? '-'} ${method.name ?? method.id}${tag} · 主题：${used}`)
   }
   lines.push('')
   lines.push('## 覆盖缺口')
@@ -183,7 +193,7 @@ function renderAuditReport({ tenantId, date, catalog }) {
   for (const theme of catalog.themes.filter(item => item.status !== 'implemented')) {
     gaps.push(`- 规划中主题 ${theme.code ?? '-'} ${theme.name ?? theme.id} 尚未落地`)
   }
-  if (coverage.uncovered_methods.length > 0) gaps.push(`- 未被任何主题引用的方法：${coverage.uncovered_methods.join(', ')}`)
+  if (coverage.uncovered_methods.length > 0) gaps.push(`- 未被任何主题引用的非基线方法：${coverage.uncovered_methods.join(', ')}`)
   for (const ref of coverage.broken_refs) gaps.push(`- 主题 ${ref.theme} 引用了不存在的分析方法 ${ref.method}`)
   if (gaps.length === 0) lines.push('- （无）')
   else lines.push(...gaps)
@@ -214,6 +224,8 @@ export async function auditThemesForTenant({ tenantRoot, tenantId, now = new Dat
     planned_themes: catalog.coverage.planned_themes,
     methods: catalog.methods,
     uncovered_methods: catalog.coverage.uncovered_methods,
+    baseline_methods: catalog.coverage.baseline_methods,
+    method_chain: catalog.coverage.method_chain,
     broken_refs: catalog.coverage.broken_refs,
     sources: catalog.sources,
   }
@@ -232,6 +244,7 @@ export async function auditThemesForTenant({ tenantRoot, tenantId, now = new Dat
       implemented_themes: catalog.coverage.implemented_themes,
       planned_themes: catalog.coverage.planned_themes,
       methods: catalog.coverage.total_methods,
+      baseline_methods: catalog.coverage.baseline_methods.length,
       uncovered_methods: catalog.coverage.uncovered_methods.length,
       broken_refs: catalog.coverage.broken_refs.length,
       snapshot: snapshotRel,

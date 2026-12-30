@@ -114,7 +114,7 @@ RSI（recursive self-improvement）由 `packages/core/lib/rsi.js` 实现，只�
 | 目录文件 | 仍在知识平面 `knowledge/themes/analysis-themes.yml`、`knowledge/themes/analysis-methods.yml`，对所有 Agent 只读共享 |
 | 维护职责 | 主题/方法登记、引用完整性校验、覆盖缺口、每日目录审计（`instance/themes/<tenant>.json`、`instance/reports/themes/<tenant>-<date>.md`） |
 | 草稿 | `analysis-theme` / `analysis-method` 草稿由 `themes` 模块确认（`/api/themes/drafts/...`）；`knowledge` 模块不再接受这两类草稿 |
-| 默认目录 | 仓库模板主题列表为空（不内置任何公司业务主题）；方法仅保留异常归因分析（拆解异动分析）；其余主题与方法由租户经 `themes` 模块草稿登记 |
+| 默认目录 | 仓库模板含 1 个 mock 数据示例主题 `theme.operating-movement-attribution`（经营异动归因，implemented）与 4 步基线方法链（问题拆解 → 指标设计 → 阈值与异常判定 → 异常归因分析，均标 `baseline: true`）；基线方法不计入覆盖缺口，其余主题与方法由租户经 `themes` 模块草稿登记或直接改写模板 |
 | 边界 | 主题只放业务分析场景；Agent 能力项（编排、主题注册、报告生成、看板、知识库/记忆、可观测等）不进入主题清单 |
 | 与 `rsi` 关系 | `rsi` 只读目录，按需求关键词命中与目录缺口产出 `theme-gap` / `method-gap` / `catalog-broken-ref` 建议 |
 | 工具 | `list_analysis_themes`、`list_analysis_methods`、`get_analysis_coverage`、`propose_theme_draft`、`propose_method_draft`、`list_theme_drafts`、`run_themes_audit` |

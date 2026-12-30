@@ -616,6 +616,7 @@ export async function buildRsiSummary({ tenantRoot, date, now = new Date() } = {
       implemented_themes: catalog.coverage.implemented_themes,
       planned_themes: catalog.coverage.planned_themes,
       total_methods: catalog.coverage.total_methods,
+      baseline_methods: catalog.coverage.baseline_methods,
       uncovered_methods: catalog.coverage.uncovered_methods,
       broken_refs: catalog.coverage.broken_refs,
     })),

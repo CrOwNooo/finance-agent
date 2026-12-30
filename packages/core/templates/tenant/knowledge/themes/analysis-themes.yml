@@ -1,6 +1,23 @@
 # 分析主题目录（知识平面 · 主题注册表）
 # 只登记业务分析场景；Agent 能力项不写入本文件。
-# 模板默认为空：主题由租户通过 themes 模块提报草稿、人工确认后再登记。
+# 模板带一个配套 mock 数据的示例主题，新租户可直接沿用、改写或删除；删除示例后 themes: [] 即为空目录。
 schema_version: 1
 updated_at: "2026-12-30"
-themes: []
+themes:
+  - id: theme.operating-movement-attribution
+    code: T1
+    name: "经营异动归因"
+    scenario: "经营指标（收入、毛利率）相对基期出现超出阈值的波动时，沿维度树逐层下钻，给出带数字的归因与动作建议。"
+    status: implemented
+    priority: high
+    methods:
+      - method.problem-decomposition
+      - method.metric-design
+      - method.threshold-detection
+      - method.attribution
+    metrics: [metric.net_revenue, metric.net_cost, metric.service_qty]
+    dimensions: [region, business_line, client, product, site_type, site, network, city_type, citypair, carlevel, l1, l3, agreement]
+    outputs: [result.json, report.md, movement-page]
+    owners: [finance-analyst]
+    keywords: ["经营异动", "异常", "下钻", "归因", "收入变化", "毛利变化"]
+    notes: "模板示例：配套 mock-data 的 acme/retail 移动分析数据（锚点 2026-10、基期 2026-09）。acme 使用 metric.net_revenue / metric.net_cost / metric.service_qty 与上述 13 个维度；retail 使用自己的 7 个维度（region/channel/store/category/subcategory/store_type/supplier）并以 metric.units_sold 替代 metric.service_qty。租户可按实际业务改写或删除。"

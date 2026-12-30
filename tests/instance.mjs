@@ -107,8 +107,10 @@ try {
     assert.ok(themes.outputs.some(file => file.startsWith('instance/reports/themes/acme-')))
     const themeSnapshot = JSON.parse(await readFile(path.join(tempRoot, 'instance', 'themes', 'acme.json'), 'utf8'))
     assert.equal(themeSnapshot.tenant, 'acme')
-    assert.deepEqual(themeSnapshot.themes, [])
-    assert.ok(themeSnapshot.methods.some(method => method.id === 'method.attribution'))
+    assert.ok(themeSnapshot.themes.some(theme => theme.id === 'theme.operating-movement-attribution'))
+    assert.equal(themeSnapshot.methods.length, 4)
+    assert.deepEqual(themeSnapshot.baseline_methods, ['method.problem-decomposition', 'method.metric-design', 'method.threshold-detection', 'method.attribution'])
+    assert.deepEqual(themeSnapshot.uncovered_methods, [])
 
     const rsi = await runModuleNow({ tenantRoot: tempRoot, moduleId: 'rsi', now, actor: 'test' })
     assert.equal(rsi.ok, true, JSON.stringify(rsi.error))
@@ -232,8 +234,10 @@ try {
     const themesView = await handleConsoleApi({ tenantRoot: tempRoot, method: 'GET', pathname: '/finance-agent/api/themes?tenant=acme', now })
     assert.equal(themesView.status, 200)
     assert.equal(themesView.body.module_enabled, true)
-    assert.deepEqual(themesView.body.themes, [])
-    assert.ok(themesView.body.methods.some(method => method.id === 'method.attribution'))
+    assert.ok(themesView.body.themes.some(theme => theme.id === 'theme.operating-movement-attribution'))
+    assert.equal(themesView.body.methods.length, 4)
+    assert.deepEqual(themesView.body.coverage.uncovered_methods, [])
+    assert.equal(themesView.body.coverage.method_chain.length, 4)
     assert.ok(themesView.body.coverage)
     assert.ok(themesView.body.summary)
     assert.ok(themesView.body.reports.length >= 1)
@@ -301,14 +305,33 @@ try {
     await assert.rejects(() => updateModule(tempRoot, 'nope', { enabled: true }), /unknown finance agent module/u)
   })
 
-  await test('bundled analysis catalog starts with no company themes and only the attribution method', async () => {
+  await test('bundled analysis catalog ships a 4-step baseline method chain and a mock-data example theme', async () => {
     const catalog = await loadAnalysisCatalog(tempRoot, 'acme')
-    assert.equal(catalog.themes.length, 0)
-    assert.equal(catalog.methods.length, 1)
-    assert.equal(catalog.methods[0].id, 'method.attribution')
-    assert.deepEqual(catalog.methods[0].used_by, [])
-    assert.deepEqual(catalog.coverage.uncovered_methods, ['method.attribution'])
-    assert.equal(catalog.coverage.total_themes, 0)
+    assert.equal(catalog.themes.length, 1)
+    const example = catalog.themes[0]
+    assert.equal(example.id, 'theme.operating-movement-attribution')
+    assert.equal(example.status, 'implemented')
+    assert.deepEqual(example.methods, [
+      'method.problem-decomposition',
+      'method.metric-design',
+      'method.threshold-detection',
+      'method.attribution',
+    ])
+    assert.deepEqual(example.missing_methods, [])
+    assert.ok(example.metrics.includes('metric.net_revenue'))
+    assert.equal(catalog.methods.length, 4)
+    assert.deepEqual(catalog.methods.map(method => method.stage), [1, 2, 3, 4])
+    assert.ok(catalog.methods.every(method => method.baseline === true))
+    assert.ok(catalog.methods.every(method => method.used_by.includes(example.id)))
+    assert.deepEqual(catalog.coverage.uncovered_methods, [])
+    assert.deepEqual(catalog.coverage.baseline_methods, [
+      'method.problem-decomposition',
+      'method.metric-design',
+      'method.threshold-detection',
+      'method.attribution',
+    ])
+    assert.equal(catalog.coverage.method_chain.length, 4)
+    assert.equal(catalog.coverage.total_themes, 1)
     assert.equal(catalog.coverage.broken_refs.length, 0)
     assert.ok(Array.isArray(catalog.strength_labels))
   })

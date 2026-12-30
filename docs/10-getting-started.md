@@ -50,7 +50,7 @@ node packages/core/tools/init-tenant.mjs --tenant acme
 ```
 $DSH_HOME/finance-agent/tenants/acme/
 ├── manifest.yml            # 租户元数据、schema_version、writeback 白名单
-├── knowledge/              # 知识平面（指标契约 / 实体 / 规则 / 主题 profile）
+├── knowledge/              # 知识平面（指标契约 / 实体与关系 / 规则 / 主题 profile；themes/ 下含模板主题与 4 步方法链）
 ├── store.sqlite            # 默认存储（运行登记 / 血缘 / 审计 / 物化表）
 ├── runs/  artifacts/  pending/
 ```

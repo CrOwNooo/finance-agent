@@ -33,7 +33,7 @@ Host-plane plugin for the Finance Agent bundle.
 | `pipeline.js` / `gate.js` | Deterministic pipeline executor and 5 quality gates |
 | `movement.js` / `movement-run.js` / `render.js` | Movement analysis kernel, tenant runner, report + read-only HTML |
 | `feedback.js` / `observability.js` | Feedback state machine, cost events (unpriced marked), JSON logger |
-| `analysis-themes.js` | Analysis theme/method catalog loader, coverage gaps and daily themes audit (snapshot + report) |
+| `analysis-themes.js` | Analysis theme/method catalog loader (baseline method chain, coverage gaps) and daily themes audit (snapshot + report) |
 | `rsi.js` | Session/requirement capture, daily RSI usage summary, self-reinforcement proposals |
 
 ## Configuration

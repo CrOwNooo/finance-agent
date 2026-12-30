@@ -18,7 +18,7 @@
 | `tenant-manifest.schema.json` | 租户 `manifest.yml` | 13 |
 | `knowledge-draft.schema.json` | 知识草稿（`pending/<draft_id>.json`） | 17 |
 | `analysis-themes.schema.json` | 分析主题目录（`knowledge/themes/analysis-themes.yml`） | 23 |
-| `analysis-methods.schema.json` | 分析方法目录（`knowledge/themes/analysis-methods.yml`） | 23 |
+| `analysis-methods.schema.json` | 分析方法目录（`knowledge/themes/analysis-methods.yml`，含可选 `stage` / `baseline`） | 23 |
 | `run-record.schema.json` | 运行登记（`runs/<run_id>.json`） | 13、15 |
 | `feedback-item.schema.json` | 反馈条目（`feedback.jsonl` 每行） | 18 |
 

@@ -22,8 +22,8 @@ Tenant data root: `$DSH_HOME/finance-agent/tenants/<tenantId>/` (or the root the
 | `knowledge/entities/relationships.yml` | Business entity relationships (source → type → target) |
 | `knowledge/business-rules/*.yml` | Glossary, filter conventions, known pitfalls |
 | `knowledge/themes/movement-analysis/<tenant>.yml` | Movement analysis profile |
-| `knowledge/themes/analysis-themes.yml` | Analysis theme registry (business analysis scenarios only; starts empty in the bundled template) |
-| `knowledge/themes/analysis-methods.yml` | Analysis method registry (reusable analysis logics; template keeps 异常归因分析) |
+| `knowledge/themes/analysis-themes.yml` | Analysis theme registry (business analysis scenarios only; bundled template ships one mock-data example theme) |
+| `knowledge/themes/analysis-methods.yml` | Analysis method registry (4-step baseline chain: 问题拆解 → 指标设计 → 阈值与异常判定 → 异常归因分析) |
 | `knowledge/golden-truth.yml` | Golden Truth registry |
 
 Use the `read_knowledge` / `list_knowledge` tools of this preset when available;
@@ -38,6 +38,6 @@ never guess a path outside `knowledge/`.
    需业务确认 / 数据不足 (R-ANALY-10).
 4. **Pending drafts are untrusted** — never use files under `pending/` as
    authoritative knowledge; they await human confirmation.
-5. **Theme vs method** — themes describe business analysis scenarios and start empty in the bundled template (tenants register their own); methods describe reusable analysis logic and the template keeps 异常归因分析 (拆解异动分析). Never treat agent capabilities as analysis themes.
+5. **Theme vs method** — themes describe business analysis scenarios; the bundled template ships one mock-data example theme (`theme.operating-movement-attribution`, 经营异动归因) that tenants may adapt or delete. Methods describe reusable analysis logic: the template keeps a 4-step baseline chain (问题拆解 `method.problem-decomposition` → 指标设计 `method.metric-design` → 阈值与异常判定 `method.threshold-detection` → 异常归因分析 `method.attribution`), all marked `baseline: true` so they never count as coverage gaps. Never treat agent capabilities as analysis themes.
 6. **Read-only** — never write to source systems; only managed write-back
    channels declared in the tenant manifest may write, and they are audited.

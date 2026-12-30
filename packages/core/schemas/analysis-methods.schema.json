@@ -3,26 +3,84 @@
   "$id": "https://finance-agent.dev/schemas/analysis-methods.schema.json",
   "title": "Analysis method catalog",
   "type": "object",
-  "required": ["schema_version", "methods"],
+  "required": [
+    "schema_version",
+    "methods"
+  ],
   "properties": {
-    "schema_version": { "type": "integer", "minimum": 1 },
-    "strength_labels": { "type": "array", "items": { "type": "string" } },
+    "schema_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "strength_labels": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "methods": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["id", "name", "intent"],
+        "required": [
+          "id",
+          "name",
+          "intent"
+        ],
         "properties": {
-          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_.-]*$" },
-          "code": { "type": "string" },
-          "name": { "type": "string", "minLength": 1 },
-          "intent": { "type": "string" },
-          "when_to_use": { "type": "string" },
-          "inputs": { "type": "array", "items": { "type": "string" } },
-          "steps": { "type": "array", "items": { "type": "string" } },
-          "outputs": { "type": "array", "items": { "type": "string" } },
-          "evidence": { "type": "string" },
-          "pitfalls": { "type": "array", "items": { "type": "string" } }
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]*$"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "intent": {
+            "type": "string"
+          },
+          "when_to_use": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "pitfalls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "stage": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Optional stage index in the baseline analysis method chain"
+          },
+          "baseline": {
+            "type": "boolean",
+            "description": "Baseline method: excluded from uncovered-method gaps"
+          }
         }
       }
     }

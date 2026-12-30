@@ -16,7 +16,7 @@ Core host services shipped with `@finance-agent/bundle`.
 - Movement analysis kernel: anchor selection, 7 sign-only labels, bands/verdicts, two effects, volume-price identity, three-layer GM decomposition with zero-revenue adjustment, closure checks, scope re-run.
 - Report rendering: markdown report + minimal read-only HTML page; read-only route when `webServer` is present.
 - Feedback state machine, tickets, cost events (unpriced explicitly marked), structured JSON logs, health.
-- Analysis theme/method catalog under `knowledge/themes/` with coverage gaps, draft kinds `analysis-theme` / `analysis-method`, and the standalone themes module audit (snapshot + daily report under `instance/themes/` and `instance/reports/themes/`). The bundled template ships an empty theme registry and keeps only the 异常归因分析 method.
+- Analysis theme/method catalog under `knowledge/themes/` with coverage gaps, draft kinds `analysis-theme` / `analysis-method`, and the standalone themes module audit (snapshot + daily report under `instance/themes/` and `instance/reports/themes/`). The bundled template ships one mock-data example theme (`theme.operating-movement-attribution`) and a 4-step baseline method chain (问题拆解 → 指标设计 → 阈值与异常判定 → 异常归因分析), with baseline methods excluded from `uncovered_methods`.
 - RSI capture (session events, user requirements, skill/tool usage) and daily summary + self-reinforcement proposals under `instance/rsi/` and `instance/reports/rsi/`.
 
 ## Limitations
